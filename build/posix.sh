@@ -387,15 +387,13 @@ CFLAGS="${CFLAGS} -O3" meson setup _build --default-library=static --buildtype=r
   -Dexamples=false -Dtests=false
 meson install -C _build --tag devel
 
-# [revizly] JPEG XL support, as proposed upstream (lovell/sharp-libvips 008643b, branch temp-add-libjxl).
-# GitHub source archives omit libjxl's git submodules (third_party/* is empty), so brotli is built
-# here and highway/lcms2 are supplied as system libraries; skcms is not used (lcms2 is used instead).
 mkdir ${DEPS}/brotli
 $CURL https://github.com/google/brotli/archive/v${VERSION_BROTLI}.tar.gz | tar xzC ${DEPS}/brotli --strip-components=1
 cd ${DEPS}/brotli
 cmake -G"Unix Makefiles" \
   -DCMAKE_TOOLCHAIN_FILE=${ROOT}/Toolchain.cmake -DCMAKE_INSTALL_PREFIX=${TARGET} -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=MinSizeRel \
-  -DBUILD_SHARED_LIBS=FALSE -DBROTLI_DISABLE_TESTS=TRUE -DBROTLI_BUILD_TOOLS=FALSE
+  -DBUILD_SHARED_LIBS=FALSE -DBROTLI_DISABLE_TESTS=TRUE -DBROTLI_BUILD_TOOLS=FALSE \
+  -DCMAKE_C_FLAGS="$CFLAGS -DBROTLI_EXTERNAL_DICTIONARY_DATA"
 make install/strip
 
 mkdir ${DEPS}/jxl
