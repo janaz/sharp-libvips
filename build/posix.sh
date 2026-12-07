@@ -387,13 +387,15 @@ CFLAGS="${CFLAGS} -O3" meson setup _build --default-library=static --buildtype=r
   -Dexamples=false -Dtests=false
 meson install -C _build --tag devel
 
+# [revizly] Upstream builds brotli with -DBROTLI_EXTERNAL_DICTIONARY_DATA to save space, but nothing
+# supplies the dictionary at runtime (BrotliSetDictionaryData), so libjxl crashes encoding and fails
+# decoding JPEG-XL files with brotli-compressed metadata boxes (Exif/XMP). Keep the built-in dictionary.
 mkdir ${DEPS}/brotli
 $CURL https://github.com/google/brotli/archive/v${VERSION_BROTLI}.tar.gz | tar xzC ${DEPS}/brotli --strip-components=1
 cd ${DEPS}/brotli
 cmake -G"Unix Makefiles" \
   -DCMAKE_TOOLCHAIN_FILE=${ROOT}/Toolchain.cmake -DCMAKE_INSTALL_PREFIX=${TARGET} -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=MinSizeRel \
-  -DBUILD_SHARED_LIBS=FALSE -DBROTLI_DISABLE_TESTS=TRUE -DBROTLI_BUILD_TOOLS=FALSE \
-  -DCMAKE_C_FLAGS="$CFLAGS -DBROTLI_EXTERNAL_DICTIONARY_DATA"
+  -DBUILD_SHARED_LIBS=FALSE -DBROTLI_DISABLE_TESTS=TRUE -DBROTLI_BUILD_TOOLS=FALSE
 make install/strip
 
 mkdir ${DEPS}/jxl
