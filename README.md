@@ -19,7 +19,6 @@ the same shared libraries within multiple containers.
 
 * [x64 glibc](platforms/linux-x64/Dockerfile)
 * [x64 musl](platforms/linuxmusl-x64/Dockerfile)
-* [ARMv6 glibc](platforms/linux-armv6/Dockerfile)
 * [ARM64v8-A glibc](platforms/linux-arm64v8/Dockerfile)
 * [ARM64v8-A musl](platforms/linuxmusl-arm64v8/Dockerfile)
 * [ppc64le glibc](platforms/linux-ppc64le/Dockerfile)
@@ -28,8 +27,9 @@ the same shared libraries within multiple containers.
 
 ### Windows
 
-The output of libvips' [build-win64-mxe](https://github.com/libvips/build-win64-mxe)
-static "web" releases are [post-processed](build/win.sh) within a [container](platforms/win32/Dockerfile).
+The [Windows build script](build/win.sh) runs on Linux and uses the
+[build-win64-mxe](https://github.com/libvips/build-win64-mxe) repo
+to cross-compile the "web" group of dependencies into static binaries.
 
 ### macOS
 
